@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.local
+
+# dataset
+data/raw/
+
+# Node / Next.js
+node_modules/
+.next/
+dist/
+
+# Python
+__pycache__/
+.venv/
