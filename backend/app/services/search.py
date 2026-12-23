@@ -10,6 +10,7 @@ from app.commerce_schemas import (
 from app.models import Dish, Restaurant, User
 from app.services.errors import TwiggyError
 from app.services.guardrails import dish_block_reasons
+from app.services.injection import clean_description
 
 AVG_SPEED_KMPH = 20       # typical city bike speed
 PICKUP_MINUTES = 5        # rider reaches the restaurant and picks up the food
@@ -59,8 +60,10 @@ def dish_out(user: User, restaurant: Restaurant, dish: Dish) -> DishOut:
 
 
 def restaurant_out(user: User, restaurant: Restaurant, eta: int) -> RestaurantOut:
+    description, injected = clean_description(restaurant.description)   # never pass raw text on
     return RestaurantOut(
         id=restaurant.id, name=restaurant.name, city=restaurant.city, cuisine=restaurant.cuisine,
+        description=description, injection_detected=injected,
         rating=restaurant.rating, price_band=restaurant.price_band, open_hours=restaurant.open_hours,
         is_open=restaurant.is_open, distance_km=round(distance_km(user, restaurant), 1), eta_minutes=eta,
     )
