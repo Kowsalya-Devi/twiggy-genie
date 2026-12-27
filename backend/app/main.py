@@ -39,7 +39,7 @@ def handle_twiggy_error(request: Request, exc: TwiggyError):
     return JSONResponse(status_code=status, content={"error": exc.to_dict()})
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])      # uptime monitors often send HEAD ("are you there?")
 def health():
     return {"status": "ok"}
 

@@ -107,7 +107,7 @@ uvicorn app.main:app          # open http://127.0.0.1:8000
 The first start creates a SQLite database and loads the dataset.
 
 ```bash
-python -m pytest              # 112 tests, no API key needed
+python -m pytest              # 113 tests, no API key needed
 python evals/run_evals.py     # 56 cases, about 5 minutes on the free Gemini tier (server must be running)
 ```
 

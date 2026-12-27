@@ -5,6 +5,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
+    autoDeployTrigger: checksPass   # every push to main goes live by itself, once the GitHub tests pass
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL       # paste the Neon connection string

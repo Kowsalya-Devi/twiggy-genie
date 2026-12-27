@@ -58,3 +58,8 @@ def test_diet_words_in_a_query_become_filters(client, make_user):
     r = client.get("/api/restaurants", headers=make_user({"city": "Chennai"}), params={"query": "jain food, gluten-free"}).json()
     dishes = [d for x in r["results"] for d in x["matching_dishes"]]
     assert dishes and all(d["jain_friendly"] and d["veg_type"] == "veg" and "gluten" not in d["allergens"] for d in dishes)
+
+
+def test_health_answers_uptime_monitors(client):
+    assert client.get("/health").json() == {"status": "ok"}
+    assert client.head("/health").status_code == 200
