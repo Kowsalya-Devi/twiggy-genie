@@ -103,6 +103,7 @@ export default function Chat({ messages, ideas, busy, awaiting, onSend, speaking
               <ArrowUp />
             </button>
           </form>
+          <p className="mt-2 text-xs text-muted">Voice input works only in Chrome and Edge.</p>
         </div>
       </footer>
     </section>

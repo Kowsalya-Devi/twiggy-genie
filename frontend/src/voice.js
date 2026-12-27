@@ -1,7 +1,8 @@
 // Voice in and out, using what the browser already has. No API key needed.
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition
 
-export const canListen = Boolean(Recognition)
+// Brave has this feature too, but the Google service behind it does not work there, so we hide the microphone.
+export const canListen = Boolean(Recognition) && !navigator.brave
 
 // Listen to one sentence. Returns a function that stops listening early.
 export function listen({ onText, onEnd }) {

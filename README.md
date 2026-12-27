@@ -88,7 +88,7 @@ One limit: other assistants run their own chat, so our server cannot see whether
 - **Chat:** streaming replies, visible tool calls with timings, live cart, multi-turn edits, one question when a request is unclear
 - **Tracking:** status changes are pushed into the chat as they happen
 - **Memory:** "my usual" is worked out from past orders
-- **Languages and voice:** English and Hinglish, spoken or typed (voice input needs Chrome or Edge)
+- **Languages and voice:** English and Hinglish, spoken or typed (voice input works only in Chrome and Edge)
 - **Suggestions:** based on the time of day and the weather in your city
 
 ## Run it yourself
