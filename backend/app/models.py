@@ -134,3 +134,15 @@ class OrderItem(Base):
     quantity: Mapped[int]
 
     order: Mapped[Order] = relationship(back_populates="items")
+
+
+# ---------- Genie chat ----------
+
+class Conversation(Base):
+    """One running chat per user, so multi-turn requests ("make it two") survive a page reload."""
+    __tablename__ = "conversations"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    history: Mapped[list] = mapped_column(JSON, default=list)      # what the AI sees (incl. tool calls)
+    messages: Mapped[list] = mapped_column(JSON, default=list)     # what the user sees: [{role, text}]
+    pending: Mapped[dict | None] = mapped_column(JSON)             # the preview waiting for a "yes"

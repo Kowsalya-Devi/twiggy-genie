@@ -1,4 +1,5 @@
 import math
+import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -8,8 +9,9 @@ from app.commerce_schemas import (
     DishOut, ExcludedDish, MenuOut, RestaurantOut, RestaurantResult, SearchFilters, SearchResult,
 )
 from app.models import Dish, Restaurant, User
+from app.schemas import normalize_allergens
 from app.services.errors import TwiggyError
-from app.services.guardrails import dish_block_reasons
+from app.services.guardrails import allergens_in, dish_block_reasons
 from app.services.injection import clean_description
 
 AVG_SPEED_KMPH = 20       # typical city bike speed
@@ -72,11 +74,32 @@ def restaurant_out(user: User, restaurant: Restaurant, eta: int) -> RestaurantOu
 # ---------- Search ----------
 
 def _words(text: str) -> list[str]:
-    """'Paneer Biryanis' -> ['paneer', 'biryani'] (lowercase, simple plural removal)."""
+    """'Paneer Biryanis' -> ['paneer', 'biryani'] (lowercase, no punctuation, simple plural removal)."""
     out = []
-    for w in text.lower().split():
+    for w in re.findall(r"\w+", text.lower()):
         out.append(w[:-1] if len(w) > 3 and w.endswith("s") else w)
     return out
+
+
+# Words that say nothing about WHICH dish; no dish name contains them.
+NOISE = {"food", "dish", "dishe", "meal", "lunch", "dinner", "breakfast", "something", "option", "please", "and", "with", "for"}
+
+
+def understand_query(f: SearchFilters) -> SearchFilters:
+    """Turn diet words in the query into real filters: "jain food gluten free" -> Jain dishes without gluten.
+
+    No dish is called "jain", so matching these as text would wrongly find nothing.
+    """
+    text = (f.query or "").lower().replace("-", " ")
+    avoid = re.findall(r"(tree nut|\w+) free\b", text)            # "gluten free", "dairy free"
+    text = re.sub(r"(tree nut|\w+) free\b", " ", text)
+    words = _words(text)
+    return f.model_copy(update={
+        "query": " ".join(w for w in words if w not in NOISE | {"jain", "veg", "vegetarian"}) or None,
+        "jain_only": f.jain_only or "jain" in words,
+        "veg_only": f.veg_only or "veg" in words or "vegetarian" in words,
+        "avoid_allergens": [*f.avoid_allergens, *avoid],
+    })
 
 
 def _matches(f: SearchFilters, r: Restaurant, d: Dish, eta: int) -> bool:
@@ -87,7 +110,9 @@ def _matches(f: SearchFilters, r: Restaurant, d: Dish, eta: int) -> bool:
             return False
     if f.cuisine and f.cuisine.lower() not in r.cuisine.lower():
         return False
-    if f.veg_only and d.veg_type != "veg":
+    if (f.veg_only or f.jain_only) and d.veg_type != "veg":
+        return False
+    if f.jain_only and not d.jain_friendly:
         return False
     if f.max_price is not None and d.price > f.max_price:
         return False
@@ -99,11 +124,14 @@ def _matches(f: SearchFilters, r: Restaurant, d: Dish, eta: int) -> bool:
         return False
     if f.max_spice is not None and d.spice_level > f.max_spice:
         return False
+    if allergens_in(normalize_allergens(f.avoid_allergens), d):
+        return False
     return True
 
 
 def search(db: Session, user: User, f: SearchFilters) -> SearchResult:
     """Find restaurants in the user's city with dishes that match the filters AND are safe for them."""
+    f = understand_query(f)
     stmt = select(Restaurant).where(Restaurant.city == user.city).options(selectinload(Restaurant.dishes))
     if not f.include_closed:
         stmt = stmt.where(Restaurant.is_open.is_(True))

@@ -7,7 +7,7 @@ import tempfile
 
 # These must be set BEFORE the app is imported, because config.py reads them at import time.
 _db_file = os.path.join(tempfile.mkdtemp(), "test.db")
-os.environ["DATABASE_URL"] = f"sqlite:///{_db_file}"
+os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL", f"sqlite:///{_db_file}")   # can also test on Postgres
 os.environ["SIM_SPEEDUP"] = "1"                 # real-time simulator, so tests control time exactly
 os.environ["CONFIRMATION_TTL_SECONDS"] = "300"
 

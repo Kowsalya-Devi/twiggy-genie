@@ -7,7 +7,8 @@ from app.config import DATABASE_URL
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 # The engine is the connection to the database.
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+# pool_pre_ping checks a connection before using it, because Neon closes idle ones.
+engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 
 # A session is one "conversation" with the database: we read, change, then commit.
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)

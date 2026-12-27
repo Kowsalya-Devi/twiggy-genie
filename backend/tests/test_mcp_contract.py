@@ -40,6 +40,11 @@ def test_eval_token_returns_token(client):
     assert r.status_code == 200 and isinstance(r.json()["token"], str) and len(r.json()["token"]) > 20
 
 
+def test_eval_token_accepts_nulls_and_missing_fields(client):
+    for body in ({"diet": "veg"}, {"diet": "Non-Veg", "allergens": None, "city": "bangalore", "budget": None}):
+        assert client.post("/api/eval/token", json=body).status_code == 200
+
+
 def test_mcp_rejects_missing_or_bad_token(client):
     for headers in ({}, {"Authorization": "Bearer not-a-real-token"}):
         r = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})

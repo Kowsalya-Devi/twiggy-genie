@@ -8,11 +8,13 @@ class SearchFilters(BaseModel):
     query: str | None = Field(None, description="Words to match in dish, cuisine or restaurant name, e.g. 'paneer biryani'")
     cuisine: str | None = Field(None, description="e.g. North Indian, South Indian, Chinese, Biryani, Desserts, Healthy, Seafood, Street Food")
     veg_only: bool = Field(False, description="Only vegetarian dishes")
+    jain_only: bool = Field(False, description="Only Jain-friendly dishes")
     max_price: int | None = Field(None, ge=0, description="Max price of one dish in rupees")
     min_rating: float | None = Field(None, ge=0, le=5)
     max_eta_minutes: int | None = Field(None, ge=1, description="Max delivery time: prep time + travel")
     min_spice: int | None = Field(None, ge=1, le=5, description="1 = mild ... 5 = very hot")
     max_spice: int | None = Field(None, ge=1, le=5)
+    avoid_allergens: list[str] = Field(default_factory=list, description="Extra allergens to avoid in this search only")
     include_closed: bool = Field(False, description="Also list closed restaurants (they can't take orders)")
     sort_by: Literal["best", "eta", "price", "rating"] = "best"
     limit: int = Field(5, ge=1, le=20, description="How many restaurants to return")
@@ -104,3 +106,16 @@ class AddToCartIn(BaseModel):
 
 class SetQuantityIn(BaseModel):
     quantity: int = Field(ge=0, le=20, description="0 removes the dish")
+
+
+class UsualDish(BaseModel):
+    dish_id: str
+    name: str
+    price: int
+    times_ordered: int
+    restaurant_id: str
+    restaurant_name: str
+
+
+class UsualOut(BaseModel):
+    dishes: list[UsualDish] = Field(description="Most-ordered dishes that are still safe and available; empty for new users")

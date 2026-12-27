@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.cities import normalize_city
 
@@ -36,6 +36,12 @@ class ProfileFields(BaseModel):
     allergens: list[str] = Field(default_factory=list)
     city: str = "Bengaluru"
     budget: int = Field(default=500, ge=0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_nulls(cls, data):
+        """Treat {"budget": null} like a missing budget, so the default is used."""
+        return {k: v for k, v in data.items() if v is not None} if isinstance(data, dict) else data
 
     @field_validator("diet", mode="before")
     @classmethod

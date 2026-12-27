@@ -40,7 +40,7 @@ def view(db: Session, user: User) -> CartOut:
 
     warnings = []
     if total > HIGH_VALUE_LIMIT:
-        warnings.append(f"Total ₹{total} is above ₹{HIGH_VALUE_LIMIT}: the user must confirm this amount again.")
+        warnings.append(f"Total ₹{total} is above ₹{HIGH_VALUE_LIMIT}, so it needs a second confirmation.")
     if lines and total > user.budget:
         warnings.append(f"Total ₹{total} is above your usual budget of ₹{user.budget}.")
     if restaurant and not restaurant.is_open:

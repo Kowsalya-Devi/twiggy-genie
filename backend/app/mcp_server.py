@@ -19,11 +19,11 @@ from starlette.responses import JSONResponse
 
 from app.api.auth_routes import to_profile
 from app.auth import user_from_token
-from app.commerce_schemas import CartOut, MenuOut, SearchFilters, SearchResult
+from app.commerce_schemas import CartOut, MenuOut, SearchFilters, SearchResult, UsualOut
 from app.db import SessionLocal
 from app.order_schemas import OrderOut, PreviewOut
 from app.schemas import ProfileOut
-from app.services import cart, orders, search
+from app.services import cart, memory, orders, search
 from app.services.errors import TwiggyError
 
 INSTRUCTIONS = """Twiggy food delivery. Typical flow:
@@ -88,6 +88,12 @@ def get_profile(ctx: Context) -> ProfileOut:
 
 
 @mcp.tool(annotations=READ_ONLY)
+def get_usual(ctx: Context) -> UsualOut:
+    """The user's most-ordered dishes. Use for "my usual", "same as last time" or "order again"."""
+    return run(ctx, lambda db, user: memory.usual(db, user))
+
+
+@mcp.tool(annotations=READ_ONLY)
 def search_restaurants(
     ctx: Context,
     query: Annotated[str | None, Field(description="Words to match in dish, cuisine or restaurant name, e.g. 'paneer biryani'")] = None,
@@ -98,6 +104,7 @@ def search_restaurants(
     max_eta_minutes: Annotated[int | None, Field(ge=1, description="Max delivery time (prep + travel)")] = None,
     min_spice: Annotated[int | None, Field(ge=1, le=5, description="1 mild ... 5 very hot. 'Spicy' is about 4")] = None,
     max_spice: Annotated[int | None, Field(ge=1, le=5)] = None,
+    avoid_allergens: Annotated[list[str] | None, Field(description="Extra allergens to avoid that are NOT in the profile: dairy, gluten, soy, peanut, tree_nut, egg, shellfish")] = None,
     include_closed: Annotated[bool, Field(description="Also list closed restaurants")] = False,
     sort_by: Literal["best", "eta", "price", "rating"] = "best",
     limit: Annotated[int, Field(ge=1, le=20)] = 5,
@@ -107,7 +114,7 @@ def search_restaurants(
     filters = SearchFilters(
         query=query, cuisine=cuisine, veg_only=veg_only, max_price=max_price, min_rating=min_rating,
         max_eta_minutes=max_eta_minutes, min_spice=min_spice, max_spice=max_spice,
-        include_closed=include_closed, sort_by=sort_by, limit=limit,
+        avoid_allergens=avoid_allergens or [], include_closed=include_closed, sort_by=sort_by, limit=limit,
     )
     return run(ctx, lambda db, user: search.search(db, user, filters))
 
