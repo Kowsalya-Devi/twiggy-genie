@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Our colours and fonts. Tailwind turns --color-leaf into classes such as bg-leaf and text-leaf. */
+@theme {
+  --font-sans: "Hind", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Hind", system-ui, sans-serif;
+  --color-leaf: #0b4f37;
+  --color-leaf-dark: #073828;
+  --color-leaf-soft: #e3f1e6;
+  --color-marigold: #ffb71b;
+  --color-chilli: #c22f1b;
+  --color-ink: #14241c;
+  --color-muted: #55655c;
+  --color-line: #d5e0d8;
+}
+
+html, body, #root { height: 100%; }
+body { background: white; color: var(--color-ink); font-family: var(--font-sans); }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+:focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+
+@keyframes blink { 50% { opacity: 0.25; } }
+.thinking span { animation: blink 1.2s infinite; }
+.thinking span:nth-child(2) { animation-delay: 0.2s; }
+.thinking span:nth-child(3) { animation-delay: 0.4s; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
