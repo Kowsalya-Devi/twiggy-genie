@@ -4,7 +4,7 @@
 
 Order food by chatting, in Twiggy's own web app or from any AI assistant that speaks MCP. Genie knows your diet and allergies, and never orders until you say yes.
 
-**Live app:** LIVE_URL · **MCP endpoint:** LIVE_URL/mcp · **API docs:** LIVE_URL/docs
+**Live app:** https://twiggy-genie-auff.onrender.com · **MCP endpoint:** https://twiggy-genie-auff.onrender.com/mcp · **API docs:** https://twiggy-genie-auff.onrender.com/docs
 
 ![Genie taking an order, with tool calls and live tracking](screenshots/order.png)
 
@@ -28,7 +28,7 @@ All 40 sample intents plus 16 trap cases of our own, run end to end against the 
 ## Get a test token
 
 ```bash
-curl -X POST LIVE_URL/api/eval/token \
+curl -X POST https://twiggy-genie-auff.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 # {"token": "..."}
@@ -40,9 +40,9 @@ Each call creates a new user with that profile. Use the token as the bearer toke
 
 | Client | How |
 |---|---|
-| Claude Code | `claude mcp add --transport http twiggy LIVE_URL/mcp --header "Authorization: Bearer TOKEN"` |
-| Cursor | In `~/.cursor/mcp.json`: `{"mcpServers": {"twiggy": {"url": "LIVE_URL/mcp", "headers": {"Authorization": "Bearer TOKEN"}}}}` |
-| MCP Inspector | `npx @modelcontextprotocol/inspector --cli LIVE_URL/mcp --transport http --header "Authorization: Bearer TOKEN" --method tools/list` |
+| Claude Code | `claude mcp add --transport http twiggy https://twiggy-genie-auff.onrender.com/mcp --header "Authorization: Bearer TOKEN"` |
+| Cursor | In `~/.cursor/mcp.json`: `{"mcpServers": {"twiggy": {"url": "https://twiggy-genie-auff.onrender.com/mcp", "headers": {"Authorization": "Bearer TOKEN"}}}}` |
+| MCP Inspector | `npx @modelcontextprotocol/inspector --cli https://twiggy-genie-auff.onrender.com/mcp --transport http --header "Authorization: Bearer TOKEN" --method tools/list` |
 
 The plug icon in the web app shows these commands with your own token filled in. We tested with MCP Inspector and the official Python SDK client.
 
@@ -60,6 +60,8 @@ flowchart LR
   A --> S
   S --> D[(Postgres)]
 ```
+
+More detail, including the order flow and the data model, is in [architecture.md](architecture.md).
 
 Every business rule lives in `backend/app/services`. The API and the MCP tools are thin wrappers around it, and Genie only reaches the shop through `/mcp`, so no route can skip a rule.
 
