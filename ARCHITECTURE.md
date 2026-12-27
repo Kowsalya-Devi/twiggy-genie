@@ -112,7 +112,7 @@ erDiagram
 
 An order keeps its own copy of each dish's name and price, so later menu changes do not alter old orders. Passwords are stored only as bcrypt hashes.
 
-## Design choices
+## Design choices and trade-offs
 
 | Choice | Why | What we gave up |
 |---|---|---|
